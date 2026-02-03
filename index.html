@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nikhil — Will you be my valentine?</title>
+  <style>
+    :root{--bg:#fff6fb;--card:#ffffff;--accent:#ff6b9a;--muted:#777}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,Helvetica,Arial,'Noto Sans',sans-serif;background:linear-gradient(180deg,#fff6fb 0%, #fff 100%);color:#222;display:flex;align-items:center;justify-content:center;height:100vh}
+    .page{width:100%;max-width:720px;padding:28px}
+    .card{background:var(--card);border-radius:16px;box-shadow:0 8px 30px rgba(200,30,70,0.06);padding:36px;text-align:center}
+    h1{margin:0 0 18px;font-size:28px;color:#111}
+    p.lead{margin:0 0 24px;color:var(--muted)}
+    .buttons{display:flex;gap:20px;align-items:center;justify-content:center}
+    button{padding:14px 22px;border-radius:12px;border:0;font-weight:600;font-size:16px;cursor:pointer}
+    #yesBtn{background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(255,107,154,0.28)}
+    #noBtn{background:#f0f0f0;color:#333;position:relative}
+    /* make the no button absolute inside a relative wrapper so we can move it */
+    .no-wrap{position:relative;width:220px;height:60px;display:inline-block}
+    .no-wrap button{position:absolute;left:0;top:0}
+    /* second view */
+    .celebrate{display:none;text-align:center}
+    .photo{width:260px;height:260px;border-radius:12px;object-fit:cover;background:linear-gradient(135deg,#ffd6e8,#ffe9f2);display:inline-block}
+    .small{font-size:14px;color:var(--muted)}
+    .hint{margin-top:12px;font-size:13px;color:var(--muted)}
+    @media (max-width:520px){.card{padding:20px} h1{font-size:22px}.no-wrap{width:160px;height:56px}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="card" id="mainCard">
+      <h1>Nikhil will you be my valentine</h1>
+      <p class="lead">Choose wisely 😉</p>
+ 
+      <div class="buttons">
+        <button id="yesBtn">Yes ❤️</button>
+ 
+        <div class="no-wrap" id="noWrap" aria-hidden="true">
+          <button id="noBtn">No 😅</button>
+        </div>
+      </div>
+ 
+    
+    </div>
+ 
+    <div class="card celebrate" id="celebrate">
+      <h1>yahh! Good decision ever kalu</h1>
+      <h2>Very Happy Valentine ❤️ 💞</h2>
+	  <h3>Love you (:</h3>
+ 
+      <div style="margin:18px 0">
+        <img id="couplePhoto" class="photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect fill='%23fff' width='100%25' height='100%25'/%3E%3Ctext x='50%25' y='48%25' font-size='20' text-anchor='middle' fill='%23d6336c' font-family='Arial,Helvetica' %3EYour couple photo%3C/text%3E%3C/svg%3E" alt="couple photo"/>
+      </div>
+ 
+ 
+      <p class="hint">Share this page with Nikhil and watch the magic 💞</p>
+    </div>
+  </main>
+ 
+  <script>
+    // Elements
+    const noBtn = document.getElementById('noBtn');
+    const noWrap = document.getElementById('noWrap');
+    const yesBtn = document.getElementById('yesBtn');
+    const mainCard = document.getElementById('mainCard');
+    const celebrate = document.getElementById('celebrate');
+ 
+    // Keep no button moving when cursor/touch gets close
+    function moveNoButtonAway(clientX, clientY) {
+      const wrapRect = noWrap.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      const containerRect = mainCard.getBoundingClientRect();
+ 
+      // Compute pointer relative to container
+      const pointerX = clientX - containerRect.left;
+      const pointerY = clientY - containerRect.top;
+ 
+      // Current center of button
+      const btnCenterX = btnRect.left - containerRect.left + btnRect.width/2;
+      const btnCenterY = btnRect.top - containerRect.top + btnRect.height/2;
+ 
+      const dx = pointerX - btnCenterX;
+      const dy = pointerY - btnCenterY;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+ 
+      const safeDistance = Math.max(80, Math.min(160, containerRect.width * 0.18));
+      if (dist < safeDistance) {
+        // choose a new position for the no button inside the wrap area but within container
+        const wrapW = noWrap.clientWidth;
+        const wrapH = noWrap.clientHeight;
+ 
+        // compute random offsets but ensure button stays inside wrap
+        const padding = 6;
+        const maxX = Math.max(0, wrapW - btnRect.width - padding);
+        const maxY = Math.max(0, wrapH - btnRect.height - padding);
+ 
+        // Try to place opposite direction of pointer
+        let newX = (wrapW/2) + ( -dx*0.6 ) + (Math.random()*60 - 30);
+        let newY = (wrapH/2) + ( -dy*0.6 ) + (Math.random()*40 - 20);
+ 
+        // clamp
+        newX = Math.max(padding, Math.min(maxX, newX));
+        newY = Math.max(padding, Math.min(maxY, newY));
+ 
+        noBtn.style.transform = `translate(${newX}px, ${newY}px)`;
+      }
+    }
+ 
+    // Track mouse move inside the card
+    mainCard.addEventListener('mousemove', (e) => {
+      moveNoButtonAway(e.clientX, e.clientY);
+    });
+ 
+    // Touch support — move on touchmove / touchstart
+    mainCard.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches[0]) {
+        moveNoButtonAway(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, {passive:true});
+    mainCard.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches[0]) {
+        moveNoButtonAway(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, {passive:true});
+ 
+    // If someone tries to click the no button, block it and move it again
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      // playful reaction
+      noBtn.innerText = 'Try again 😄';
+      // nudge away
+      const rect = noWrap.getBoundingClientRect();
+      const cx = rect.left + rect.width/2;
+      const cy = rect.top + rect.height/2;
+      moveNoButtonAway(cx, cy);
+    });
+ 
+    // Yes button leads to second page (in-place)
+    yesBtn.addEventListener('click', () => {
+      mainCard.style.display = 'none';
+      celebrate.style.display = 'block';
+      // scroll into view on small screens
+      celebrate.scrollIntoView({behavior:'smooth'});
+    });
+ 
+    // File upload preview
+    const fileInput = document.getElementById('fileInput');
+    const couplePhoto = document.getElementById('couplePhoto');
+    fileInput.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = function(ev){ couplePhoto.src = ev.target.result; };
+      reader.readAsDataURL(f);
+    });
+ 
+    // Make sure the no button resets transform on window resize to stay inside
+    window.addEventListener('resize', () => {
+      noBtn.style.transform = 'translate(0,0)';
+    });
+ 
+    // Accessibility: keyboard users can still choose Yes
+    noBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); noBtn.click(); } });
+ 
+  </script>
+</body>
+</html>
+ 
